@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Agendamento de Provas e Trabalhos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f3f6f8; }
+        .topo { background: #167A89; color: white; padding: 20px 30px; }
+        .conteudo { padding: 30px; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px #ccc; }
+        .acoes { display: flex; gap: 8px; }
+        .campo-observacoes { width: 100%; }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="topo">
+        <h1>Agendamento de Provas e Trabalhos</h1>
+        <p>CRUD com Java, Hibernate, JSF e PrimeFaces</p>
+    </div>
+
+    <div class="conteudo">
+        <div class="card">
+            <h:form id="formAgendamento">
+                <p:growl id="mensagens" showDetail="true" />
+
+                <p:panel header="Cadastrar / Editar Agendamento">
+                    <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
+
+                        <p:outputLabel for="titulo" value="Nome da prova/trabalho" />
+                        <p:inputText id="titulo"
+                                     value="#{agendamentoMBean.agendamento.titulo}"
+                                     required="true"
+                                     requiredMessage="Informe o nome da prova ou trabalho." />
+
+                        <p:outputLabel for="responsavel" value="Matéria, professor ou aluno" />
+                        <p:inputText id="responsavel"
+                                     value="#{agendamentoMBean.agendamento.responsavel}"
+                                     required="true"
+                                     requiredMessage="Informe a matéria, professor ou pessoa agendada." />
+
+                        <p:outputLabel for="dataHora" value="Data e horário" />
+                        <p:datePicker id="dataHora"
+                                      value="#{agendamentoMBean.agendamento.dataHora}"
+                                      pattern="dd/MM/yyyy HH:mm"
+                                      showTime="true"
+                                      hourFormat="24"
+                                      required="true"
+                                      requiredMessage="Informe a data e o horário." />
+
+                        <p:outputLabel for="observacoes" value="Observações" />
+                        <p:inputTextarea id="observacoes"
+                                         value="#{agendamentoMBean.agendamento.observacoes}"
+                                         rows="4"
+                                         maxlength="1000"
+                                         counter="contadorObs"
+                                         counterTemplate="{0} caracteres restantes"
+                                         autoResize="false" />
+                    </p:panelGrid>
+
+                    <h:outputText id="contadorObs" />
+
+                    <br />
+
+                    <p:commandButton value="Salvar"
+                                     icon="pi pi-save"
+                                     action="#{agendamentoMBean.salvar}"
+                                     update="formAgendamento :formTabela:tabelaAgendamentos" />
+
+                    <p:commandButton value="Novo"
+                                     icon="pi pi-plus"
+                                     action="#{agendamentoMBean.novo}"
+                                     process="@this"
+                                     update="formAgendamento"
+                                     style="margin-left: 8px" />
+                </p:panel>
+            </h:form>
+
+            <br />
+
+            <h:form id="formTabela">
+                <p:dataTable id="tabelaAgendamentos"
+                             var="item"
+                             value="#{agendamentoMBean.agendamentos}"
+                             paginator="true"
+                             rows="5"
+                             emptyMessage="Nenhum agendamento cadastrado.">
+
+                    <p:column headerText="Código" style="width:80px">
+                        <h:outputText value="#{item.id}" />
+                    </p:column>
+
+                    <p:column headerText="Prova/Trabalho">
+                        <h:outputText value="#{item.titulo}" />
+                    </p:column>
+
+                    <p:column headerText="Matéria / Responsável">
+                        <h:outputText value="#{item.responsavel}" />
+                    </p:column>
+
+                    <p:column headerText="Data e horário">
+                        <h:outputText value="#{item.dataHora}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Observações">
+                        <h:outputText value="#{item.observacoes}" />
+                    </p:column>
+
+                    <p:column headerText="Ações" style="width:170px">
+                        <div class="acoes">
+                            <p:commandButton value="Editar"
+                                             icon="pi pi-pencil"
+                                             action="#{agendamentoMBean.editar(item)}"
+                                             update=":formAgendamento" />
+
+                            <p:commandButton value="Excluir"
+                                             icon="pi pi-trash"
+                                             action="#{agendamentoMBean.excluir(item)}"
+                                             update=":formAgendamento :formTabela"
+                                             process="@this" />
+                        </div>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </div>
+    </div>
+</h:body>
+</html>
